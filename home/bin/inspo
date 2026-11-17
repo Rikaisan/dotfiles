@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-NOTE_PATH="$HOME/Documents/Notes/Content Creation/Motion/Inspiration.md"
+NOTE_PATH="$HOME/Documents/Notes/Content Creation/Inspiration.md"
 
 # Note:
 # In some places of the code I use `grep -c` to count line starts and not `wc -l`
