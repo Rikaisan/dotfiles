@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+
+NOTE_PATH="$HOME/Documents/Notes/Content Creation/Motion/Inspiration.md"
+
+function vidmd {
+	yt-dlp --print "| [%(uploader)s](%(uploader_url)s) | [%(title)s](%(webpage_url)s) |" $1
+}
+
+function list {
+	grep '^##' "$NOTE_PATH"
+}
+
+function getappendline {
+	local categories=$(grep -n '^##' "$NOTE_PATH")
+	local category="$1"
+	local current_and_next=$(grep -A1 "$1" <<< "$categories")
+	local line_count=$(wc -l <<< "$current_and_next")
+	if [[ -z "$current_and_next" ]]; then
+		echo "-1"
+	elif [[ $line_count == 1 ]]; then
+		echo $(wc -l "$NOTE_PATH" | cut -d' ' -f1)
+	else
+		local next=$(tail -n1 <<< $current_and_next | cut -d: -f1)
+		echo $(( next - 1 ))
+	fi
+}
+
+function add {
+	if [[ -z "$1" || -z "$2" ]]; then
+		echo "Usage: inspo add <category> <link>" >&2
+		exit 2
+	fi
+
+	local category=${1^}
+	local line=$(getappendline "$category")
+	if [[ $line == -1 ]]; then
+		echo "Unknown category: $category" >&2
+		exit 3
+	fi
+	local info="$(vidmd $2)"
+	if [[ -n "$info" ]]; then
+		sed -i "$line a $info" "$NOTE_PATH"
+	fi
+	echo -e "Appended to '$category':\n$info"
+}
+
+function create {
+	if [[ -z "$1" ]]; then
+		echo "Usage: inspo create <category>" >&2
+		exit 4
+	fi
+	local category=${1^}
+	echo -e "## $category\n| Channel | Example Video |\n| --- | --- |" >> "$NOTE_PATH"
+	echo "Created category '$category'!"
+}
+
+function show {
+	if command -v glow &> /dev/null; then
+		glow "$NOTE_PATH"
+	else
+		echo "glow is not installed" >&2
+		exit 5
+	fi
+}
+
+function path {
+	echo "$NOTE_PATH"
+}
+
+case "$1" in
+	"list") list ;;
+	"show") show ;;
+	"path") path ;;
+	"add") add ${@:2} ;;
+	"create") create ${@:2} ;;
+	*) echo "Usage: inspo <add|create|list|path|show> [args]" >&2 && exit 1 ;;
+esac
+
+exit 0
