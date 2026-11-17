@@ -2,13 +2,10 @@
 
 NOTE_PATH="$HOME/Documents/Notes/Content Creation/Motion/Inspiration.md"
 
-function vidmd {
-	yt-dlp --print "| [%(uploader)s](%(uploader_url)s) | [%(title)s](%(webpage_url)s) |" $1
-}
-
-function list {
-	grep '^##' "$NOTE_PATH"
-}
+# Note:
+# In some places of the code I use `grep -c` to count line starts and not `wc -l`
+# because `wc -l` counts newlines, but manual edits in Obsidian do not leave a
+# trailing new line.
 
 function getappendline {
 	local categories=$(grep -n '^##' "$NOTE_PATH")
@@ -18,7 +15,7 @@ function getappendline {
 	if [[ -z "$current_and_next" ]]; then
 		echo "-1"
 	elif [[ $line_count == 1 ]]; then
-		echo $(wc -l "$NOTE_PATH" | cut -d' ' -f1)
+		echo $(grep -c '^' "$NOTE_PATH")
 	else
 		local next=$(tail -n1 <<< $current_and_next | cut -d: -f1)
 		echo $(( next - 1 ))
@@ -37,7 +34,7 @@ function add {
 		echo "Unknown category: $category" >&2
 		exit 3
 	fi
-	local info="$(vidmd $2)"
+	local info="$(yt-dlp --print "| [%(uploader)s](%(uploader_url)s) | [%(title)s](%(webpage_url)s) |" $2)"
 	if [[ -n "$info" ]]; then
 		sed -i "$line a $info" "$NOTE_PATH"
 		echo -e "Appended to '$category'!"
@@ -52,13 +49,12 @@ function create {
 	local category=${1^}
 
 	if [[ -z $(grep "^## $category" "$NOTE_PATH") ]]; then
-		sed -i "$(wc -l "$(inspo path)" | cut -d' ' -f1) a ## $category\n| Channel | Example Video |\n| --- | --- |" "$NOTE_PATH"
+		sed -i "$(grep -c '^' "$NOTE_PATH") a ## $category\n| Channel | Example Video |\n| --- | --- |" "$NOTE_PATH"
 		echo "Created category '$category'!"
 	else
 		echo "Category already exists!" >&2
 		exit 5
 	fi
-
 }
 
 function show {
@@ -70,16 +66,12 @@ function show {
 	fi
 }
 
-function path {
-	echo "$NOTE_PATH"
-}
-
 case "$1" in
-	"list") list ;;
-	"show") show ;;
-	"path") path ;;
 	"add") add ${@:2} ;;
 	"create") create ${@:2} ;;
+	"list") grep '^##' "$NOTE_PATH" | cut -wf2 | xargs printf "- %s\n" ;;
+	"path") echo "$NOTE_PATH" ;;
+	"show") show ;;
 	*) echo "Usage: inspo <add|create|list|path|show> [args]" >&2 && exit 1 ;;
 esac
 
