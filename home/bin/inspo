@@ -40,8 +40,8 @@ function add {
 	local info="$(vidmd $2)"
 	if [[ -n "$info" ]]; then
 		sed -i "$line a $info" "$NOTE_PATH"
+		echo -e "Appended to '$category'!"
 	fi
-	echo -e "Appended to '$category':\n$info"
 }
 
 function create {
@@ -50,8 +50,15 @@ function create {
 		exit 4
 	fi
 	local category=${1^}
-	echo -e "## $category\n| Channel | Example Video |\n| --- | --- |" >> "$NOTE_PATH"
-	echo "Created category '$category'!"
+
+	if [[ -z $(grep "^## $category" "$NOTE_PATH") ]]; then
+		sed -i "$(wc -l "$(inspo path)" | cut -d' ' -f1) a ## $category\n| Channel | Example Video |\n| --- | --- |" "$NOTE_PATH"
+		echo "Created category '$category'!"
+	else
+		echo "Category already exists!" >&2
+		exit 5
+	fi
+
 }
 
 function show {
@@ -59,7 +66,7 @@ function show {
 		glow "$NOTE_PATH"
 	else
 		echo "glow is not installed" >&2
-		exit 5
+		exit 6
 	fi
 }
 
