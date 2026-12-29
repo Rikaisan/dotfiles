@@ -21,7 +21,7 @@ end
 
 function RDM_GetFiles()
     local returnedFiles = {
-        [""] = Directory("common"):exec("+(*.sh|chwp)") -- Since keys are relative to home, an empty string as the key means the root of the user home.
+        [""] = Directory("common/files"):exec("+(*.sh|chwp)") -- Since keys are relative to home, an empty string as the key means the root of the user home.
     }
 
     if IsSet("assets") then

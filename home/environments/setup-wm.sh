@@ -1,5 +1,7 @@
 #!/bin/bash
 
+SCRIPT_PATH=$(dirname "${BASH_SOURCE[0]}")
+
 echo "[Window Manager Setup] Setting up common elements..."
 
 WALLPAPER=$HOME/Pictures/wallpapers/purple_stare.png
@@ -24,9 +26,7 @@ else
 fi
 
 echo "[Window Manager Setup] Setting up themes..."
-gsettings set org.gnome.desktop.interface gtk-theme catppuccin-mocha-mauve-standard+default
-gsettings set org.gnome.desktop.interface icon-theme Tela-dark
-gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+dconf load /org/gnome/desktop/interface/ < "$SCRIPT_PATH/common/dconf/org.gnome.desktop.interface"
 
 read -p "Do you want to install/replace the SDDM theme config? [y/N] " -n 1 -r
 echo
