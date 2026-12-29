@@ -37,9 +37,9 @@ hl.bind(mainMod .. " + ALT + SHIFT + delete", hl.dsp.exec_cmd("command -v hyprsh
 hl.bind(mainMod .. " + J", hl.dsp.layout("rotatesplit"))
 gm.bind(mainMod .. " + C", hl.dsp.window.center())
 gm.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
-hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }))
+gm.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+gm.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+gm.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }))
 
 -- Debug
 hl.bind(mainMod .. " + escape", hl.dsp.exec_cmd("hyprctl reload"))
