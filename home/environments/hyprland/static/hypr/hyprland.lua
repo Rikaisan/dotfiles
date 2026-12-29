@@ -62,6 +62,8 @@ hl.config({
     }
 })
 
+hl.config({ cursor = { enable_hyprcursor = false } })
+
 -----------------------
 ----- PERMISSIONS -----
 -----------------------
